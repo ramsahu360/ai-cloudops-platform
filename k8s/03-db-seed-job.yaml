@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata: { name: db-seed, namespace: cloudops }
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: ramsahu360/cloudops-auth-service:latest
+          imagePullPolicy: Always
+          command: ["python", "/app/seed/seed_data.py"]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          volumeMounts:
+            - { name: seed-script, mountPath: /app/seed, readOnly: true }
+      volumes:
+        - { name: seed-script, configMap: { name: seed-script } }

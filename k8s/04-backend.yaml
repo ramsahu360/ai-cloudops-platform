@@ -1,0 +1,174 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: auth-service, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: auth-service } }
+  template:
+    metadata: { labels: { app: auth-service } }
+    spec:
+      containers:
+        - name: auth-service
+          image: ramsahu360/cloudops-auth-service:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8001 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8001 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: auth-service, namespace: cloudops }
+spec: { selector: { app: auth-service }, ports: [{ port: 8001, targetPort: 8001 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: resource-collector, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: resource-collector } }
+  template:
+    metadata: { labels: { app: resource-collector } }
+    spec:
+      containers:
+        - name: resource-collector
+          image: ramsahu360/cloudops-resource-collector:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8002 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8002 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: resource-collector, namespace: cloudops }
+spec: { selector: { app: resource-collector }, ports: [{ port: 8002, targetPort: 8002 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: cost-analysis, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: cost-analysis } }
+  template:
+    metadata: { labels: { app: cost-analysis } }
+    spec:
+      containers:
+        - name: cost-analysis
+          image: ramsahu360/cloudops-cost-analysis:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8003 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8003 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: cost-analysis, namespace: cloudops }
+spec: { selector: { app: cost-analysis }, ports: [{ port: 8003, targetPort: 8003 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ai-intelligence, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: ai-intelligence } }
+  template:
+    metadata: { labels: { app: ai-intelligence } }
+    spec:
+      containers:
+        - name: ai-intelligence
+          image: ramsahu360/cloudops-ai-intelligence:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8004 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8004 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ai-intelligence, namespace: cloudops }
+spec: { selector: { app: ai-intelligence }, ports: [{ port: 8004, targetPort: 8004 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: monitoring-alerts, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: monitoring-alerts } }
+  template:
+    metadata: { labels: { app: monitoring-alerts } }
+    spec:
+      containers:
+        - name: monitoring-alerts
+          image: ramsahu360/cloudops-monitoring-alerts:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8005 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8005 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: monitoring-alerts, namespace: cloudops }
+spec: { selector: { app: monitoring-alerts }, ports: [{ port: 8005, targetPort: 8005 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reporting-service, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: reporting-service } }
+  template:
+    metadata: { labels: { app: reporting-service } }
+    spec:
+      containers:
+        - name: reporting-service
+          image: ramsahu360/cloudops-reporting-service:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8006 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8006 }, initialDelaySeconds: 8, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: reporting-service, namespace: cloudops }
+spec: { selector: { app: reporting-service }, ports: [{ port: 8006, targetPort: 8006 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api-gateway, namespace: cloudops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: api-gateway } }
+  template:
+    metadata: { labels: { app: api-gateway } }
+    spec:
+      containers:
+        - name: api-gateway
+          image: ramsahu360/cloudops-api-gateway:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 8000 }]
+          envFrom:
+            - configMapRef: { name: cloudops-config }
+            - secretRef: { name: cloudops-secrets }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 10, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 400m, memory: 384Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api-gateway, namespace: cloudops }
+spec: { selector: { app: api-gateway }, ports: [{ port: 8000, targetPort: 8000 }] }

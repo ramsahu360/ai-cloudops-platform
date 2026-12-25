@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudops-config
+  namespace: cloudops
+data:
+  APP_ENV: "production"
+  APP_MODE: "aws_deployment"
+  DEMO_MODE: "true"
+  AWS_INTEGRATION_ENABLED: "false"
+  AWS_REGION: "ap-northeast-1"
+  AI_PROVIDER: "rule_based"
+  CPU_ALERT_THRESHOLD: "80.0"
+  MEMORY_ALERT_THRESHOLD: "85.0"
+  DISK_ALERT_THRESHOLD: "85.0"
+  IDLE_CPU_THRESHOLD: "10.0"
+  CORS_ORIGINS: "http://13.115.54.240:30080,http://localhost:3000"
+  AUTH_SERVICE_URL: "http://auth-service:8001"
+  RESOURCE_COLLECTOR_URL: "http://resource-collector:8002"
+  COST_ANALYSIS_URL: "http://cost-analysis:8003"
+  AI_INTELLIGENCE_URL: "http://ai-intelligence:8004"
+  MONITORING_ALERTS_URL: "http://monitoring-alerts:8005"
+  REPORTING_SERVICE_URL: "http://reporting-service:8006"

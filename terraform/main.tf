@@ -10,8 +10,6 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
-  # Credentials must be provided via AWS CLI profile, environment variables, or IAM Role.
-  # Never hardcode access keys or secrets in Terraform files.
 }
 
 module "networking" {
@@ -23,10 +21,11 @@ module "networking" {
 }
 
 module "security_groups" {
-  source            = "./modules/security-groups"
-  project_name      = var.project_name
-  vpc_id            = module.networking.vpc_id
-  allowed_ssh_cidr  = var.allowed_ssh_cidr
+  source           = "./modules/security-groups"
+  project_name     = var.project_name
+  vpc_id           = module.networking.vpc_id
+  allowed_ssh_cidr = var.allowed_ssh_cidr
+  jenkins_cidr     = var.jenkins_cidr
 }
 
 module "iam" {

@@ -1,0 +1,8 @@
+.git
+.terraform
+terraform
+node_modules
+frontend/node_modules
+__pycache__
+*.db
+.env

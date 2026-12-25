@@ -25,23 +25,33 @@ resource "aws_instance" "cloudops_host" {
 
   root_block_device {
     volume_type = "gp3"
-    volume_size = 20
+    volume_size = 30
     encrypted   = true
   }
 
-  user_data = <<-EOF
+  user_data = <<-USERDATA
               #!/bin/bash
               set -e
               apt-get update -y
-              apt-get install -y docker.io docker-compose-v2 git
-              systemctl enable --now docker
-              EOF
+              apt-get install -y curl git jq
+
+              # Fetch EC2 Public IP via IMDSv2 for K3s TLS SAN
+              for i in $(seq 1 15); do
+                TOKEN=$(curl -sS -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" || true)
+                PUBLIC_IP=$(curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+                if [ -n "$PUBLIC_IP" ]; then break; fi
+                sleep 2
+              done
+
+              curl -sfL https://get.k3s.io | sh -s - --tls-san "$PUBLIC_IP" --write-kubeconfig-mode 644
+              USERDATA
 
   tags = {
-    Name      = "${var.project_name}-host"
+    Name      = "${var.project_name}-k3s-node"
     ManagedBy = "terraform"
     Project   = "CloudBlitz-AI-CloudOps"
   }
 }
 
 output "public_ip" { value = aws_instance.cloudops_host.public_ip }
+output "private_ip" { value = aws_instance.cloudops_host.private_ip }
